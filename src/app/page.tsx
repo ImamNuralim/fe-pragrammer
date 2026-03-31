@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Search, ChevronDown, ChevronUp, Trash2, ArrowLeft, CreditCard, Wallet } from "lucide-react";
 import { menuItems, categories, Category, MenuItem } from "@/data/menu";
 import Image from "next/image";
 import clsx from "clsx";
+import POSSkeleton from "@/components/ui/POSSkeleton";
 
 type OrderItem = { item: MenuItem; qty: number; note: string };
 type OrderType = "Dine In" | "Take It" | "Delivery";
@@ -30,6 +31,13 @@ export default function POSPage() {
   const [tableNo, setTableNo] = useState("001");
   const [showDineIn, setShowDineIn] = useState(false);
   const [dineInOption, setDineInOption] = useState("Dine In");
+  const [isLoading, setIsLoading] = useState(true);
+
+
+  useEffect(() => {
+  const timer = setTimeout(() => setIsLoading(false), 1500);
+  return () => clearTimeout(timer);
+}, []);
 
   const filtered = menuItems.filter(
     (m) => m.category === activeCategory &&
@@ -59,6 +67,10 @@ export default function POSPage() {
       setCart(defaultCart);
     }, 2000);
   };
+
+  if (isLoading) return <POSSkeleton />;
+
+  
 
   return (
     <div className="flex h-screen overflow-hidden ml-[104px]" style={{ backgroundColor: "#252836" }}>

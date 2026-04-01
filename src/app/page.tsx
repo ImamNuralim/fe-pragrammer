@@ -35,9 +35,9 @@ export default function POSPage() {
 
 
   useEffect(() => {
-  const timer = setTimeout(() => setIsLoading(false), 1500);
-  return () => clearTimeout(timer);
-}, []);
+    const timer = setTimeout(() => setIsLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
   const filtered = menuItems.filter(
     (m) => m.category === activeCategory &&
@@ -53,7 +53,15 @@ export default function POSPage() {
   };
 
   const updateQty = (id: number, delta: number) => {
-    setCart((prev) => prev.map((c) => c.item.id === id ? { ...c, qty: Math.max(1, c.qty + delta) } : c));
+    setCart((prev) => prev
+      .map((c) =>
+        c.item.id === id ? { ...c, qty: c.qty + delta } : c
+      )
+      .filter((c) => c.qty > 0));
+  };
+
+  const removeFromCart = (id: number) => {
+    setCart((prev) => prev.filter((c) => c.item.id !== id));
   };
 
   const subtotal = cart.reduce((sum, c) => sum + c.item.price * c.qty, 0);
@@ -70,7 +78,7 @@ export default function POSPage() {
 
   if (isLoading) return <POSSkeleton />;
 
-  
+
 
   return (
     <div className="flex h-screen overflow-hidden ml-[104px]" style={{ backgroundColor: "#252836" }}>
@@ -206,10 +214,14 @@ export default function POSPage() {
                       <div className="px-4 py-3 rounded-lg text-white text-xs" style={{ backgroundColor: "#252d3d" }}>
                         {c.qty}
                       </div>
-                      <div className="flex flex-col gap-0.5">
-                        <button onClick={() => updateQty(c.item.id, 1)}><ChevronUp size={10} className="text-gray-400" /></button>
-                        <button onClick={() => updateQty(c.item.id, -1)}><ChevronDown size={10} className="text-gray-400" /></button>
-                      </div>
+                      <div className="flex flex-col gap-2.5">
+  <button onClick={() => updateQty(c.item.id, 1)}>
+    <img src="/assets/arrow_up.svg" alt="up" style={{ width: "8px", height: "8px", minWidth: "8px", minHeight: "8px", display: "block", flexShrink: 0 }} />
+  </button>
+  <button onClick={() => updateQty(c.item.id, -1)}>
+    <img src="/assets/arrow_down.svg" alt="down" style={{ width: "8px", height: "8px", minWidth: "8px", minHeight: "8px", display: "block", flexShrink: 0 }} />
+  </button>
+</div>
                     </div>
                     <div className="flex items-center gap-2 justify-end">
                       <p className="text-white text-[12px] font-medium">{formatRp(c.item.price * c.qty)}</p>
@@ -221,7 +233,11 @@ export default function POSPage() {
                       className="w-full text-xs px-3 py-3.5 rounded-lg text-gray-400 outline-none"
                       style={{ backgroundColor: "#252d3d" }}
                     />
-                    <button className="w-10 h-10 rounded-lg border flex items-center justify-center flex-shrink-0" style={{ borderColor: "#FFCA40" }}>
+                    <button
+                      onClick={() => removeFromCart(c.item.id)}
+                      className="w-10 h-10 rounded-lg border flex items-center justify-center flex-shrink-0"
+                      style={{ borderColor: "#FFCA40" }}
+                    >
                       <Trash2 size={22} style={{ color: "#EA7C69" }} />
                     </button>
                   </div>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { TrendingUp, TrendingDown, DollarSign, ShoppingBag, Users, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { statsData, orderReportData, mostOrderedData, orderTypeData } from "@/data/dashboard";
 import clsx from "clsx";
 import Image from "next/image";
+import DashboardSkeleton from "@/components/ui/DashboardSkeleton";
 
 const statusStyle: Record<string, { bg: string; text: string }> = {
   Completed: { bg: "rgba(74, 222, 128, 0.15)", text: "#4ade80" },
@@ -20,6 +21,7 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export default function DashboardPage() {
+  const [isLoading, setIsLoading] = useState(true);
   const [showPanel, setShowPanel] = useState(true);
   const [showAllOrders, setShowAllOrders] = useState(false);
   const [filterByPending, setFilterByPending] = useState(false);
@@ -31,8 +33,14 @@ export default function DashboardPage() {
 
   const formatRp = (n: number) => `Rp. ${n.toLocaleString("id-ID")}`;
   const displayedOrders = showAllOrders ? mostOrderedData : mostOrderedData.slice(0, 3);
-  console.log("sortedOrders:", sortedOrders);
-  console.log("filterByPending:", filterByPending);
+  // console.log("sortedOrders:", sortedOrders);
+  // console.log("filterByPending:", filterByPending);
+   useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) return <DashboardSkeleton />;
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ backgroundColor: "var(--bg-base)" }}>

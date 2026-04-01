@@ -1,16 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, PenLine, Settings2 } from "lucide-react";
 import { menuItems, categories, Category } from "@/data/menu";
 import Image from "next/image";
 import clsx from "clsx";
+import SettingsSkeleton from "@/components/ui/SettingsSkeleton";
 
 export default function SettingsPage() {
     const [activeCategory, setActiveCategory] = useState<Category>("Hot Dishes");
     const [showAddDish, setShowAddDish] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
     const [addCategory, setAddCategory] = useState("Hot Dishes");
+    const [isLoading, setIsLoading] = useState(true);
 
     const filtered = menuItems.filter((m) => m.category === activeCategory);
 
@@ -21,6 +23,13 @@ export default function SettingsPage() {
             setShowAddDish(false);
         }, 1500);
     };
+
+    useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) return <SettingsSkeleton />;
 
     return (
         <div className="flex h-screen overflow-hidden ml-[104px]" style={{ backgroundColor: "var(--bg-base)" }}>
